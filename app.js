@@ -1591,6 +1591,9 @@
 
   const rootEl = document.getElementById("root");
   if (rootEl) {
+    if (typeof window.__LABIRENT_MOUNTED__ === "function") {
+      window.__LABIRENT_MOUNTED__();
+    }
     ReactDOM.createRoot(rootEl).render(React.createElement(App));
   }
 })();
