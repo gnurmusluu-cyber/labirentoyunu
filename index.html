@@ -8,8 +8,13 @@
       name="description"
       content="9. Sınıf Bilişim Teknolojileri ve Yazılım dersi için interaktif Siber-Neon Veri Türleri Labirent Kovalamaca oyunu."
     />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B0F19'/%3E%3Ccircle cx='32' cy='32' r='18' fill='%2300F5FF'/%3E%3Crect x='20' y='26' width='24' height='12' rx='6' fill='%23082F49'/%3E%3Ccircle cx='27' cy='32' r='3' fill='%2300F5FF'/%3E%3Ccircle cx='37' cy='32' r='3' fill='%2300F5FF'/%3E%3C/svg%3E"
+    />
 
-    <!-- Google Fonts: Orbitron (Arcade Başlıklar), Plus Jakarta Sans (Türkçe Arayüz), JetBrains Mono (Kod Değerleri) -->
+    <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -20,24 +25,26 @@
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
-      tailwind.config = {
-        darkMode: "class",
-        theme: {
-          extend: {
-            fontFamily: {
-              sans: ["'Plus Jakarta Sans'", "system-ui", "sans-serif"],
-              display: ["'Orbitron'", "'Plus Jakarta Sans'", "sans-serif"],
-              mono: ["'JetBrains Mono'", "ui-monospace", "monospace"]
-            },
-            colors: {
-              cyber: {
-                bg: "#0B0F19",
-                neon: "#00F5FF"
+      if (window.tailwind) {
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              fontFamily: {
+                sans: ["'Plus Jakarta Sans'", "system-ui", "sans-serif"],
+                display: ["'Orbitron'", "'Plus Jakarta Sans'", "sans-serif"],
+                mono: ["'JetBrains Mono'", "ui-monospace", "monospace"]
+              },
+              colors: {
+                cyber: {
+                  bg: "#0B0F19",
+                  neon: "#00F5FF"
+                }
               }
             }
           }
-        }
-      };
+        };
+      }
     </script>
 
     <style>
@@ -49,7 +56,6 @@
         -webkit-tap-highlight-color: transparent;
       }
 
-      /* Özel Siber-Neon Kaydırma Çubuğu */
       ::-webkit-scrollbar {
         width: 8px;
         height: 8px;
@@ -64,43 +70,181 @@
       ::-webkit-scrollbar-thumb:hover {
         background: #0891b2;
       }
+
+      @keyframes spinNeon {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      .neon-spinner {
+        width: 38px;
+        height: 38px;
+        border: 3px solid rgba(56, 189, 248, 0.2);
+        border-top-color: #00f5ff;
+        border-radius: 50%;
+        animation: spinNeon 0.85s linear infinite;
+      }
     </style>
-
-    <!-- React 18, HTM (Sıfır-derleme JSX), Lucide Icons -->
-    <script crossorigin src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
-    <script crossorigin src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
-    <script crossorigin src="https://unpkg.com/htm@3.1.1/dist/htm.umd.js"></script>
-    <script crossorigin src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
-
-    <!-- Firebase Realtime Database SDK (Compat v10 - Yerel/Bulut Otomatik Uyumlu) -->
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   </head>
 
   <body class="bg-[#0B0F19] text-slate-100 antialiased">
     <div id="root">
       <div
+        id="boot-screen"
         style="
           min-height: 100vh;
           display: flex;
+          flex-direction: column;
           align-items: center;
           justify-content: center;
+          gap: 14px;
+          padding: 24px;
+          text-align: center;
           background: #0b0f19;
           color: #38bdf8;
-          font-family: sans-serif;
-          font-weight: 700;
+          font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
         "
       >
-        Veri Türleri Labirenti yükleniyor...
+        <div class="neon-spinner"></div>
+        <div id="boot-status" style="font-weight: 700; font-size: 16px;">
+          Veri Türleri Labirenti yükleniyor...
+        </div>
+        <div id="boot-detail" style="font-size: 12px; color: #94a3b8; max-width: 460px;"></div>
       </div>
     </div>
 
-    <!-- Uygulama Modülleri -->
-    <script src="js/firebase-config.js"></script>
-    <script src="js/sound-engine.js"></script>
-    <script src="js/questions.js"></script>
-    <script src="js/leaderboard.js"></script>
-    <script src="js/maze-engine.js"></script>
-    <script src="js/app.js"></script>
+    <!-- Çoklu CDN Yedekli Akıllı Başlatıcı (Vercel / GitHub Pages / Yerel Tam Uyumlu) -->
+    <script>
+      (function () {
+        const statusEl = document.getElementById("boot-status");
+        const detailEl = document.getElementById("boot-detail");
+        let appMounted = false;
+
+        window.__LABIRENT_MOUNTED__ = function () {
+          appMounted = true;
+        };
+
+        function showBootError(title, detail) {
+          if (appMounted) return;
+          if (statusEl) {
+            statusEl.style.color = "#fb7185";
+            statusEl.textContent = title;
+          }
+          if (detailEl) {
+            detailEl.innerHTML =
+              '<p style="margin:0 0 12px 0;color:#cbd5e1;line-height:1.5;">' +
+              detail +
+              "</p>" +
+              '<button onclick="location.reload()" style="padding:8px 18px;border-radius:10px;border:1px solid #38bdf8;background:rgba(56,189,248,0.15);color:#e0f2fe;font-weight:700;cursor:pointer;">Yeniden Dene</button>';
+          }
+        }
+
+        window.addEventListener("error", function (e) {
+          if (!appMounted && e && e.message) {
+            showBootError("Başlatma Hatası", e.message);
+          }
+        });
+
+        function loadScript(urls, optional) {
+          return new Promise(function (resolve, reject) {
+            let idx = 0;
+            function tryNext() {
+              if (idx >= urls.length) {
+                if (optional) return resolve(false);
+                return reject(new Error("Dosya yüklenemedi: " + urls[0]));
+              }
+              const src = urls[idx++];
+              const s = document.createElement("script");
+              s.src = src;
+              s.async = false;
+              s.onload = function () {
+                resolve(true);
+              };
+              s.onerror = function () {
+                s.remove();
+                tryNext();
+              };
+              document.body.appendChild(s);
+            }
+            tryNext();
+          });
+        }
+
+        const STEPS = [
+          {
+            label: "React çekirdeği yükleniyor...",
+            urls: [
+              "https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js",
+              "https://unpkg.com/react@18.3.1/umd/react.production.min.js"
+            ]
+          },
+          {
+            label: "Arayüz motoru yükleniyor...",
+            urls: [
+              "https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js",
+              "https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"
+            ]
+          },
+          {
+            label: "Şablon motoru yükleniyor...",
+            urls: [
+              "https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js",
+              "https://unpkg.com/htm@3.1.1/dist/htm.umd.js"
+            ]
+          },
+          {
+            label: "İkonlar yükleniyor...",
+            optional: true,
+            urls: [
+              "https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js",
+              "https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"
+            ]
+          },
+          {
+            label: "Bulut servisi hazırlanıyor...",
+            optional: true,
+            urls: ["https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"]
+          },
+          {
+            label: "Veritabanı modülü hazırlanıyor...",
+            optional: true,
+            urls: ["https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"]
+          },
+          { label: "Yapılandırma yükleniyor...", urls: ["./js/firebase-config.js"] },
+          { label: "Ses motoru yükleniyor...", urls: ["./js/sound-engine.js"] },
+          { label: "Veri türleri havuzu yükleniyor...", urls: ["./js/questions.js"] },
+          { label: "Liderlik tablosu yükleniyor...", urls: ["./js/leaderboard.js"] },
+          { label: "Labirent motoru yükleniyor...", urls: ["./js/maze-engine.js"] },
+          { label: "Oyun başlatılıyor...", urls: ["./js/app.js"] }
+        ];
+
+        (async function boot() {
+          try {
+            for (const step of STEPS) {
+              if (detailEl && !appMounted) detailEl.textContent = step.label;
+              await loadScript(step.urls, Boolean(step.optional));
+            }
+            setTimeout(function () {
+              if (!appMounted) {
+                showBootError(
+                  "Uygulama başlatılamadı",
+                  "Tüm betikler yüklendi ancak arayüz oluşturulamadı. Tarayıcı konsolunu (F12) kontrol edin."
+                );
+              }
+            }, 2500);
+          } catch (err) {
+            const msg = String((err && err.message) || err);
+            const isLocalMissing = msg.includes("./js/");
+            showBootError(
+              "Dosya Yükleme Hatası",
+              isLocalMissing
+                ? msg +
+                    " — Vercel veya GitHub'a yüklerken sadece index.html dosyasını değil, tüm <b>js/</b> klasörünü de aynı dizine yüklediğinizden emin olun."
+                : msg + " — İnternet bağlantınızı kontrol edip yeniden deneyin."
+            );
+          }
+        })();
+      })();
+    </script>
   </body>
 </html>
